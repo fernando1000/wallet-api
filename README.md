@@ -16,6 +16,7 @@ Every lesson has its own folder with the complete code at the end of that video,
 | 6 | [`06-repository-pattern`](06-repository-pattern) | [The Repository Pattern](https://youtu.be/zbglU7Ppv10) (20 min) | A `UserRepository` trait with its own `RepoError` (converted with `From`), the SQLx code moved into `PgUserRepository`, handlers generic over the trait, why `Arc<dyn Trait>` fails with `async fn` (E0038), generics vs `dyn`, `impl Future + Send` in the trait, an in-memory fake repository and `#[tokio::test]` handler tests without a database |
 | 7 | [`07-integration-tests`](07-integration-tests) | [Integration Tests for Axum](https://youtu.be/W_qXh1a5BVY) (17 min) | The crate split into `lib.rs` + `main.rs` so `tests/` can import it, real HTTP requests sent into the `Router` with `tower::ServiceExt::oneshot` (no server, no open port), a throwaway `postgres:18` per test with testcontainers, the container's lifetime and `Drop`, `[dev-dependencies]`, unit and integration tests in one `cargo test` |
 | 8 | [`08-config-logging`](08-config-logging) | [Config and Structured Logging](https://youtu.be/M8NT8bw6oCg) (18 min) | A typed `Config` read once from the environment and validated at startup (fail fast), an `AppEnv` enum, config tests with a `HashMap` through a generic closure (`set_var` is `unsafe` in edition 2024), structured logs with `tracing` and `tracing-subscriber` (text in development, JSON in production), a request id in the `x-request-id` header and in every log line with `tower-http`, layer order with `ServiceBuilder` |
+| 9 | [`09-money-transfers`](09-money-transfers) | [Money Transfers Without Losing a Cent](https://youtu.be/_rgANGT5mQI) (26 min) | Money as whole cents in an `i64` with an `Amount` newtype (why not `f64`), accounts and transfers tables with `CHECK` constraints, a second `AccountRepository` trait and `Router::merge` with two states, a naive transfer that loses money on a real request, SQLx transactions (`begin`, `&mut *tx`, `commit`, rollback on drop), `SELECT ... FOR UPDATE` to lock and check before moving, `404 account_not_found` / `422 insufficient_funds`, tests that prove a refused transfer changes nothing |
 
 Each lesson is also tagged (`lesson-01`, `lesson-02`, ...), so you can check out the repository as it was after that video.
 
@@ -25,7 +26,7 @@ Requirements: Rust 1.85 or newer (edition 2024). From lesson 5 on, also Docker w
 
 ```bash
 git clone https://github.com/fernando1000/wallet-api.git
-cd wallet-api/08-config-logging
+cd wallet-api/09-money-transfers
 docker compose up -d
 sqlx migrate run
 cargo test
@@ -40,4 +41,4 @@ The API listens on `http://localhost:8080`. The README in each folder lists the 
 
 ---
 
-Made by Fernando Santos · [YouTube](https://youtu.be/M8NT8bw6oCg) · [LinkedIn](https://www.linkedin.com/in/fernando-blockchain)
+Made by Fernando Santos · [YouTube](https://youtu.be/_rgANGT5mQI) · [LinkedIn](https://www.linkedin.com/in/fernando-blockchain)
