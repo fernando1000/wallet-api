@@ -17,6 +17,7 @@ Every lesson has its own folder with the complete code at the end of that video,
 | 7 | [`07-integration-tests`](07-integration-tests) | [Integration Tests for Axum](https://youtu.be/W_qXh1a5BVY) (17 min) | The crate split into `lib.rs` + `main.rs` so `tests/` can import it, real HTTP requests sent into the `Router` with `tower::ServiceExt::oneshot` (no server, no open port), a throwaway `postgres:18` per test with testcontainers, the container's lifetime and `Drop`, `[dev-dependencies]`, unit and integration tests in one `cargo test` |
 | 8 | [`08-config-logging`](08-config-logging) | [Config and Structured Logging](https://youtu.be/M8NT8bw6oCg) (18 min) | A typed `Config` read once from the environment and validated at startup (fail fast), an `AppEnv` enum, config tests with a `HashMap` through a generic closure (`set_var` is `unsafe` in edition 2024), structured logs with `tracing` and `tracing-subscriber` (text in development, JSON in production), a request id in the `x-request-id` header and in every log line with `tower-http`, layer order with `ServiceBuilder` |
 | 9 | [`09-money-transfers`](09-money-transfers) | [Money Transfers Without Losing a Cent](https://youtu.be/_rgANGT5mQI) (26 min) | Money as whole cents in an `i64` with an `Amount` newtype (why not `f64`), accounts and transfers tables with `CHECK` constraints, a second `AccountRepository` trait and `Router::merge` with two states, a naive transfer that loses money on a real request, SQLx transactions (`begin`, `&mut *tx`, `commit`, rollback on drop), `SELECT ... FOR UPDATE` to lock and check before moving, `404 account_not_found` / `422 insufficient_funds`, tests that prove a refused transfer changes nothing |
+| 10 | [`10-race-conditions`](10-race-conditions) | [Race Conditions: `Arc<RwLock>` vs Database Locks](https://youtu.be/P-NiE71cFCI) (21 min) | An in-memory account repository with `Arc<RwLock<...>>`, a check-then-act race reproduced with 50 concurrent transfers in a multi-threaded Tokio test with `JoinSet`, why a `std::sync` guard can't be held across an `.await` (the future is not `Send`), `std` vs `tokio::sync` locks and a short synchronous critical section, why an in-memory lock only protects one process, 50 concurrent transfers against Postgres (10 × `201`, 40 × `422`), what breaks without `FOR UPDATE`, a real Postgres deadlock and locking rows in id order |
 
 Each lesson is also tagged (`lesson-01`, `lesson-02`, ...), so you can check out the repository as it was after that video.
 
@@ -26,7 +27,7 @@ Requirements: Rust 1.85 or newer (edition 2024). From lesson 5 on, also Docker w
 
 ```bash
 git clone https://github.com/fernando1000/wallet-api.git
-cd wallet-api/09-money-transfers
+cd wallet-api/10-race-conditions
 docker compose up -d
 sqlx migrate run
 cargo test
@@ -41,4 +42,4 @@ The API listens on `http://localhost:8080`. The README in each folder lists the 
 
 ---
 
-Made by Fernando Santos · [YouTube](https://youtu.be/_rgANGT5mQI) · [LinkedIn](https://www.linkedin.com/in/fernando-blockchain)
+Made by Fernando Santos · [YouTube](https://youtu.be/P-NiE71cFCI) · [LinkedIn](https://www.linkedin.com/in/fernando-blockchain)
