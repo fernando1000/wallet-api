@@ -19,6 +19,7 @@ Every lesson has its own folder with the complete code at the end of that video,
 | 9 | [`09-money-transfers`](09-money-transfers) | [Money Transfers Without Losing a Cent](https://youtu.be/_rgANGT5mQI) (26 min) | Money as whole cents in an `i64` with an `Amount` newtype (why not `f64`), accounts and transfers tables with `CHECK` constraints, a second `AccountRepository` trait and `Router::merge` with two states, a naive transfer that loses money on a real request, SQLx transactions (`begin`, `&mut *tx`, `commit`, rollback on drop), `SELECT ... FOR UPDATE` to lock and check before moving, `404 account_not_found` / `422 insufficient_funds`, tests that prove a refused transfer changes nothing |
 | 10 | [`10-race-conditions`](10-race-conditions) | [Race Conditions: `Arc<RwLock>` vs Database Locks](https://youtu.be/P-NiE71cFCI) (21 min) | An in-memory account repository with `Arc<RwLock<...>>`, a check-then-act race reproduced with 50 concurrent transfers in a multi-threaded Tokio test with `JoinSet`, why a `std::sync` guard can't be held across an `.await` (the future is not `Send`), `std` vs `tokio::sync` locks and a short synchronous critical section, why an in-memory lock only protects one process, 50 concurrent transfers against Postgres (10 × `201`, 40 × `422`), what breaks without `FOR UPDATE`, a real Postgres deadlock and locking rows in id order |
 | 11 | [`11-authentication`](11-authentication) | [Authentication with Argon2 and JWT](https://youtu.be/UKC7gNROOzE) (29 min) | A `Password` newtype with a hand-written `Debug` that prints `***`, sign up with Argon2id hashing inside `tokio::task::spawn_blocking` (closures with `move` and `'static`), the PHC string in Postgres, login returning a JWT (HS256, `sub` and `exp`, 15 minutes), the same `401` for an unknown email and a wrong password with a dummy hash in a `LazyLock`, `JWT_SECRET` in the config, a custom `AuthUser` extractor with `FromRequestParts` and `Extension`, `401` vs `403` with an ownership check on every account route, tests that log in, a token rejected after tampering and the default 60-second leeway |
+| 12 | [`12-authorization`](12-authorization) | [Authorization with Tower Middleware](https://youtu.be/52NkFwPX9aE) (18 min) | A `role` column with a `CHECK` constraint and a `Role` enum mapped by Serde and SQLx, the role signed into the JWT (and why a role change waits for the next login), a `require_auth` middleware with `middleware::from_fn_with_state` that leaves the `AuthUser` in the request extensions, a `require_admin` middleware with `403 admin_only`, public / logged-in / admin route groups with `route_layer`, layer order and the `500` it causes when wrong, roles in middleware and ownership in the handler (an admin reads any account but can't spend it), the first admin promoted with `psql`, tests including one that fails when the layers are swapped |
 
 Each lesson is also tagged (`lesson-01`, `lesson-02`, ...), so you can check out the repository as it was after that video.
 
@@ -28,7 +29,7 @@ Requirements: Rust 1.85 or newer (edition 2024). From lesson 5 on, also Docker w
 
 ```bash
 git clone https://github.com/fernando1000/wallet-api.git
-cd wallet-api/11-authentication
+cd wallet-api/12-authorization
 docker compose up -d
 sqlx migrate run
 cargo test
@@ -43,4 +44,4 @@ The API listens on `http://localhost:8080`. The README in each folder lists the 
 
 ---
 
-Made by Fernando Santos · [YouTube](https://youtu.be/UKC7gNROOzE) · [LinkedIn](https://www.linkedin.com/in/fernando-blockchain)
+Made by Fernando Santos · [YouTube](https://youtu.be/52NkFwPX9aE) · [LinkedIn](https://www.linkedin.com/in/fernando-blockchain)
