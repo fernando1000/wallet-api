@@ -20,6 +20,7 @@ Every lesson has its own folder with the complete code at the end of that video,
 | 10 | [`10-race-conditions`](10-race-conditions) | [Race Conditions: `Arc<RwLock>` vs Database Locks](https://youtu.be/P-NiE71cFCI) (21 min) | An in-memory account repository with `Arc<RwLock<...>>`, a check-then-act race reproduced with 50 concurrent transfers in a multi-threaded Tokio test with `JoinSet`, why a `std::sync` guard can't be held across an `.await` (the future is not `Send`), `std` vs `tokio::sync` locks and a short synchronous critical section, why an in-memory lock only protects one process, 50 concurrent transfers against Postgres (10 × `201`, 40 × `422`), what breaks without `FOR UPDATE`, a real Postgres deadlock and locking rows in id order |
 | 11 | [`11-authentication`](11-authentication) | [Authentication with Argon2 and JWT](https://youtu.be/UKC7gNROOzE) (29 min) | A `Password` newtype with a hand-written `Debug` that prints `***`, sign up with Argon2id hashing inside `tokio::task::spawn_blocking` (closures with `move` and `'static`), the PHC string in Postgres, login returning a JWT (HS256, `sub` and `exp`, 15 minutes), the same `401` for an unknown email and a wrong password with a dummy hash in a `LazyLock`, `JWT_SECRET` in the config, a custom `AuthUser` extractor with `FromRequestParts` and `Extension`, `401` vs `403` with an ownership check on every account route, tests that log in, a token rejected after tampering and the default 60-second leeway |
 | 12 | [`12-authorization`](12-authorization) | [Authorization with Tower Middleware](https://youtu.be/52NkFwPX9aE) (18 min) | A `role` column with a `CHECK` constraint and a `Role` enum mapped by Serde and SQLx, the role signed into the JWT (and why a role change waits for the next login), a `require_auth` middleware with `middleware::from_fn_with_state` that leaves the `AuthUser` in the request extensions, a `require_admin` middleware with `403 admin_only`, public / logged-in / admin route groups with `route_layer`, layer order and the `500` it causes when wrong, roles in middleware and ownership in the handler (an admin reads any account but can't spend it), the first admin promoted with `psql`, tests including one that fails when the layers are swapped |
+| 13 | [`13-pagination`](13-pagination) | [Cursor Pagination, Filters and Sorting](https://youtu.be/fTlMaT9EJPo) (25 min) | A transfer history with cursor (keyset) pagination instead of `OFFSET` and an opaque base64 cursor, filters by direction and minimum amount, newest or oldest first, SQL built at runtime with the SQLx `QueryBuilder` and `push_bind`, the `E0515` error when a query borrows the builder, pages cut with iterators (`by_ref`, `take` and one extra row), an `AppQuery` extractor for `400 invalid_query`, the tie bug when rows share a timestamp and a unique `(created_at, id)` sort key, `UNION ALL` with one index per side proven with `EXPLAIN ANALYZE` on 100,000 transfers, `Cow` to escape `LIKE` wildcards |
 
 Each lesson is also tagged (`lesson-01`, `lesson-02`, ...), so you can check out the repository as it was after that video.
 
@@ -29,7 +30,7 @@ Requirements: Rust 1.85 or newer (edition 2024). From lesson 5 on, also Docker w
 
 ```bash
 git clone https://github.com/fernando1000/wallet-api.git
-cd wallet-api/12-authorization
+cd wallet-api/13-pagination
 docker compose up -d
 sqlx migrate run
 cargo test
@@ -40,8 +41,8 @@ The API listens on `http://localhost:8080`. The README in each folder lists the 
 
 ## Stack
 
-[Axum](https://github.com/tokio-rs/axum) 0.8 · [Tokio](https://tokio.rs/) 1 · [Serde](https://serde.rs/) 1 · [thiserror](https://github.com/dtolnay/thiserror) 2 (from lesson 3) · [validator](https://github.com/Keats/validator) 0.21 (from lesson 4) · [SQLx](https://github.com/launchbadge/sqlx) 0.9 with PostgreSQL 18 (from lesson 5) · [testcontainers](https://github.com/testcontainers/testcontainers-rs-modules-community) 0.15 and [tower](https://github.com/tower-rs/tower) 0.5 in the tests (from lesson 7) · [tracing](https://github.com/tokio-rs/tracing) 0.1, [tower-http](https://github.com/tower-rs/tower-http) 0.7 (from lesson 8) · [argon2](https://github.com/RustCrypto/password-hashes) 0.6 and [jsonwebtoken](https://github.com/Keats/jsonwebtoken) 12 (from lesson 11)
+[Axum](https://github.com/tokio-rs/axum) 0.8 · [Tokio](https://tokio.rs/) 1 · [Serde](https://serde.rs/) 1 · [thiserror](https://github.com/dtolnay/thiserror) 2 (from lesson 3) · [validator](https://github.com/Keats/validator) 0.21 (from lesson 4) · [SQLx](https://github.com/launchbadge/sqlx) 0.9 with PostgreSQL 18 (from lesson 5) · [testcontainers](https://github.com/testcontainers/testcontainers-rs-modules-community) 0.15 and [tower](https://github.com/tower-rs/tower) 0.5 in the tests (from lesson 7) · [tracing](https://github.com/tokio-rs/tracing) 0.1, [tower-http](https://github.com/tower-rs/tower-http) 0.7 (from lesson 8) · [argon2](https://github.com/RustCrypto/password-hashes) 0.6 and [jsonwebtoken](https://github.com/Keats/jsonwebtoken) 12 (from lesson 11) · [chrono](https://github.com/chronotope/chrono) 0.4 and [base64](https://github.com/marshallpierce/rust-base64) 0.23 (from lesson 13)
 
 ---
 
-Made by Fernando Santos · [YouTube](https://youtu.be/52NkFwPX9aE) · [LinkedIn](https://www.linkedin.com/in/fernando-blockchain)
+Made by Fernando Santos · [YouTube](https://youtu.be/fTlMaT9EJPo) · [LinkedIn](https://www.linkedin.com/in/fernando-blockchain)
