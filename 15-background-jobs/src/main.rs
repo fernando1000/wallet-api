@@ -1,0 +1,66 @@
+use std::time::Duration;
+
+use sqlx::postgres::PgPoolOptions;
+use tokio::signal::unix::{SignalKind, signal};
+use tokio::{net::TcpListener, sync::mpsc, task::JoinSet};
+use tokio_util::sync::CancellationToken;
+use wallet_api::{
+    JwtKeys,
+    config::Config,
+    jobs::{cleanup_keys, receipt_worker},
+    repository::{PgAccountRepository, PgUserRepository},
+    router, telemetry,
+};
+
+#[tokio::main]
+async fn main() {
+    dotenvy::dotenv().ok();
+    let config = Config::from_env().unwrap_or_else(|err| {
+        eprintln!("configuration error: {err}");
+        std::process::exit(1);
+    });
+    telemetry::init(config.env);
+    let pool = PgPoolOptions::new()
+        .max_connections(5)
+        .connect(&config.database_url)
+        .await
+        .expect("failed to connect to Postgres");
+    sqlx::migrate!()
+        .run(&pool)
+        .await
+        .expect("failed to run migrations");
+    let listener = TcpListener::bind(("0.0.0.0", config.port)).await.unwrap();
+    let user_repo = PgUserRepository::new(pool.clone());
+    let account_repo = PgAccountRepository::new(pool);
+    let keys = JwtKeys::new(config.jwt_secret.as_bytes()).unwrap_or_else(|err| {
+        eprintln!("invalid JWT_SECRET: {err}");
+        std::process::exit(1);
+    });
+    let (receipts_tx, receipts_rx) = mpsc::channel(100);
+    let mut background = JoinSet::new();
+    background.spawn(receipt_worker(receipts_rx));
+    let stop = CancellationToken::new();
+    background.spawn(cleanup_keys(account_repo.clone(), stop.clone()));
+    let app = router(user_repo, account_repo, keys, receipts_tx);
+    tracing::info!(port = config.port, env = ?config.env, "starting server");
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await
+        .unwrap();
+    tracing::info!("server stopped, waiting for background jobs");
+    stop.cancel();
+    match tokio::time::timeout(Duration::from_secs(30), background.join_all()).await {
+        Ok(_) => tracing::info!("all background jobs finished"),
+        Err(_) => tracing::warn!("background jobs did not finish in time"),
+    }
+}
+
+async fn shutdown_signal() {
+    let ctrl_c = tokio::signal::ctrl_c();
+    let mut terminate = signal(SignalKind::terminate()).expect("failed to listen for SIGTERM");
+    tokio::select! {
+        _ = ctrl_c => {}
+        _ = terminate.recv() => {}
+    }
+    tracing::info!("shutdown signal received");
+}
