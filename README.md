@@ -26,6 +26,7 @@ Every lesson has its own folder with the complete code at the end of that video,
 | 16 | [`16-reliable-webhooks`](16-reliable-webhooks) | [Reliable Webhooks with the Outbox Pattern](https://youtu.be/OZhn1MDWAhY) (19 min) | A crash (`kill -9`) that loses work kept in memory, the transactional outbox: a `webhook_outbox` table written in the same transaction as the transfer, with a partial index on pending rows and `JSONB` payloads through SQLx's `json` feature, a `WebhookSender` trait and an `HttpWebhooks` sender with `reqwest` (one shared `Client`, a 5-second timeout, `error_for_status`, a `webhook-id` header), exponential backoff with `saturating_pow` capped at one hour, a `DeliveryOutcome` enum (`Delivered`, `Retry`, `GaveUp` after 10 attempts), a dispatcher on an `interval` that sends up to 10 events in parallel with a `JoinSet`, the `Send` and `E0310` (`'static`) errors from a generic type in a spawned task, at-least-once delivery, an example receiver, and a fake sender in the tests |
 | 17 | [`17-rate-limiting`](17-rate-limiting) | [Rate Limiting with Your Own Tower Layer](https://youtu.be/OzEaIkuEr-A) (15 min) | One client in a loop that nothing stops, per-user rate limiting with a token bucket (a burst of 10, then 1 per second, refilled on use with no timer, the time passed in from outside so the tests never sleep), a Tower `Service` and `Layer` written by hand (`poll_ready`, `call`, `RateLimit<S>`, `RateLimitLayer`) placed after auth with `route_layer`, the `E0308` mismatched types error and a boxed future (`Pin<Box<dyn Future + Send>>`), `429 Too Many Requests` with a `Retry-After` header, `Mutex<HashMap>` swapped for `DashMap` (a lock per shard, no entry held across an `.await`), and the limiter passed into the router so the old concurrency tests get a high limit |
 | 18 | [`18-caching`](18-caching) | [Caching with Redis](https://youtu.be/Y3u3n6-X2ls) (16 min) | Every balance check going all the way to Postgres, the cache-aside pattern with [Redis](https://redis.io/) and a 60-second TTL, one generic cache that stores any type as JSON (`set_json`, `get_json`) on a cloneable `ConnectionManager`, the `E0597` lifetime error from `Deserialize<'de>` fixed with `DeserializeOwned`, a `CachedAccountRepository<R>` that wraps the real repository so the handlers don't change, a test that catches a stale balance, delete on every write (`forget_account`) with the TTL as a safety net, versioned keys for the statement bumped in a pipeline, and a budget for a dead Redis (`ConnectionManagerConfig`: one retry, 100 ms) so a read costs 0.15 s instead of 9 |
+| 19 | [`19-observability`](19-observability) | [Observability with Metrics, Health Checks and Tracing](https://youtu.be/O4Fyrzqk9XY) (14 min) | The API answering three questions by itself: `/health` (is the process alive), `/ready` (can it serve traffic: Postgres and Redis checked with a one-second timeout, `200` with Redis down because the cache is optional, `503` with Postgres down) and `/metrics` in the Prometheus text format, counters in one global `static` (the `E0594` error from writing to a plain static, fixed with `AtomicU64`, `fetch_add` and `Ordering::Relaxed`), requests counted by status class in a middleware, cache hits and misses counted where they happen, and nested spans with `#[tracing::instrument]` (the `E0277` error from `Cache` not implementing `Debug`, fixed with `skip(self)`) so one log line shows the request, the account and the cache key |
 
 Each lesson is also tagged (`lesson-01`, `lesson-02`, ...), so you can check out the repository as it was after that video.
 
@@ -35,7 +36,7 @@ Requirements: Rust 1.85 or newer (edition 2024). From lesson 5 on, also Docker w
 
 ```bash
 git clone https://github.com/fernando1000/wallet-api.git
-cd wallet-api/18-caching
+cd wallet-api/19-observability
 docker compose up -d
 sqlx migrate run
 cargo test
@@ -50,4 +51,4 @@ The API listens on `http://localhost:8080`. The README in each folder lists the 
 
 ---
 
-Made by Fernando Santos · [YouTube](https://youtu.be/OzEaIkuEr-A) · [LinkedIn](https://www.linkedin.com/in/fernando-blockchain)
+Made by Fernando Santos · [YouTube](https://youtu.be/O4Fyrzqk9XY) · [LinkedIn](https://www.linkedin.com/in/fernando-blockchain)
