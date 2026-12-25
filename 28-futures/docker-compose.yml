@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet
+      POSTGRES_DB: wallet
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+  redis:
+    image: redis:8
+    ports:
+      - "6379:6379"
+  nats:
+    image: nats:2
+    command: ["--jetstream"]
+    ports:
+      - "4222:4222"
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://wallet:wallet@db:5432/wallet
+      REDIS_URL: redis://redis:6379
+      NATS_URL: nats://nats:4222
+      JWT_SECRET: local-development-secret-not-for-production
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+      - redis
+      - nats
+
+volumes:
+  pgdata:
