@@ -50,10 +50,10 @@ cd wallet-api/29-zerocopy
 docker compose up -d
 sqlx migrate run
 cargo test
-cargo run
+cargo run --bin wallet-api
 ```
 
-The API listens on `http://localhost:8080`. The README in each folder lists the requests to try.
+From lesson 26 on, the crate has more than one binary, so `cargo run` needs `--bin wallet-api` (before that, plain `cargo run` works too). The API listens on `http://localhost:8080`. The README in each folder lists the requests to try.
 
 ## Stack
 
