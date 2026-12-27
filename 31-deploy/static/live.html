@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Wallet API · Live transfers</title>
+<style>
+  body { font: 18px system-ui, sans-serif; margin: 2rem auto; max-width: 42rem; }
+  input, button { font: inherit; padding: .3rem .5rem; }
+  li { padding: .4rem 0; border-bottom: 1px solid #ddd; list-style: none; }
+</style>
+<h1>Live transfers</h1>
+<form id="login">
+  <input id="email" value="bob@example.com">
+  <input id="password" type="password" value="correct horse battery">
+  <button>Connect</button>
+</form>
+<p id="state">Not connected</p>
+<ul id="events"></ul>
+<script>
+  const show = (text) => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    events.prepend(item);
+  };
+  login.onsubmit = async (submit) => {
+    submit.preventDefault();
+    const response = await fetch("/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: email.value, password: password.value }),
+    });
+    const { access_token } = await response.json();
+    const socket = new WebSocket(`ws://${location.host}/ws?token=${access_token}`);
+    socket.onopen = () => (state.textContent = `Connected as ${email.value}`);
+    socket.onclose = (close) => (state.textContent = `Disconnected: ${close.reason || close.code}`);
+    socket.onmessage = (message) => {
+      const event = JSON.parse(message.data);
+      if (event.missed) return show(`Missed ${event.missed} transfers: reload the history`);
+      const dollars = (event.amount_cents / 100).toFixed(2);
+      const accounts = `account ${event.from_account} → ${event.to_account}`;
+      show(`#${event.transfer_id} · ${accounts} · $${dollars}`);
+    };
+  };
+</script>

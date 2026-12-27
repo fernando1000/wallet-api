@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO webhook_outbox (event_type, payload) VALUES ('transfer.created', $1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0edb8dcd5e224beb4321e305acb22783328c100c873b3f917b307e5b476324b0"
+}

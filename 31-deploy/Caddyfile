@@ -1,0 +1,6 @@
+:8080 {
+    reverse_proxy api1:8080 api2:8080 {
+        health_uri /ready
+        health_interval 1s
+    }
+}

@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH added AS (\n                INSERT INTO bank_imports (account_id, reference, booked_on, amount_cents, description)\n                SELECT $1, * FROM UNNEST($2::text[], $3::date[], $4::bigint[], $5::text[])\n                ON CONFLICT (account_id, reference) DO NOTHING\n                RETURNING amount_cents\n            )\n            SELECT count(*) AS \"imported!\", coalesce(sum(amount_cents), 0)::bigint AS \"amount_cents!\"\n            FROM added",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "imported!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "amount_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "TextArray",
+        "DateArray",
+        "Int8Array",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "7f00b98ea1e0fb0761e97770d64f15329eb2e9cdc7dcfcbed1e05aa8140f90b1"
+}

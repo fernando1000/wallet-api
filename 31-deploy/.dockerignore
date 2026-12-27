@@ -1,0 +1,6 @@
+target
+.git
+.env
+uploads
+*.svg
+perf.data*

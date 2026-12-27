@@ -1,0 +1,5 @@
+/target
+/uploads
+/perf.data*
+/*.svg
+secrets/

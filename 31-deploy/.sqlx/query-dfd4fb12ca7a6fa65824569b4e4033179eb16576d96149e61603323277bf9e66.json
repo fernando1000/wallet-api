@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ledger_entries (transfer_id, account_id, amount_cents, occurred_at)\n            VALUES ($1, $2, $3, $4) ON CONFLICT (transfer_id, account_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dfd4fb12ca7a6fa65824569b4e4033179eb16576d96149e61603323277bf9e66"
+}
