@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE webhook_outbox SET attempts = attempts + 1, next_attempt_at = $2,\n                last_error = $3 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "babf92012fdc20cd49d0d839cf43694eac15e36cb817ae53c79a849efd62095b"
+}

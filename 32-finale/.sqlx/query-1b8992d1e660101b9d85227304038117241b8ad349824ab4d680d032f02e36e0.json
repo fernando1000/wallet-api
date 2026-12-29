@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, from_account, to_account, amount_cents, created_at FROM transfers\n                WHERE from_account = $1 OR to_account = $1 ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "transfers",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "from_account",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "transfers",
+            "name": "from_account"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "to_account",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "transfers",
+            "name": "to_account"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "amount_cents",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "transfers",
+            "name": "amount_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "transfers",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1b8992d1e660101b9d85227304038117241b8ad349824ab4d680d032f02e36e0"
+}

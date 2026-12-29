@@ -1,0 +1,14 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prom
+    type: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+  - name: Postgres
+    uid: pg
+    type: grafana-postgresql-datasource
+    url: db:5432
+    user: wallet
+    jsonData: {database: wallet, sslmode: disable, postgresVersion: 1500}
+    secureJsonData: {password: wallet}

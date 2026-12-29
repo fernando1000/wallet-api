@@ -1,0 +1,3 @@
+UPDATE users SET full_name = name WHERE full_name IS NULL;
+ALTER TABLE users ALTER COLUMN full_name SET NOT NULL;
+ALTER TABLE users ALTER COLUMN name DROP NOT NULL;

@@ -1,0 +1,74 @@
+x-api: &api
+  build: .
+  image: wallet-api
+  environment:
+    DATABASE_URL: postgres://wallet:wallet@db:5432/wallet
+    REDIS_URL: redis://redis:6379
+    NATS_URL: nats://nats:4222
+    JWT_SECRET_FILE: /run/secrets/jwt_secret
+    WEBHOOK_URL: http://hooks:9000/webhooks
+  secrets:
+    - jwt_secret
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_started
+    nats:
+      condition: service_started
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet
+      POSTGRES_DB: wallet
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "wallet"]
+      interval: 1s
+      retries: 30
+  redis:
+    image: redis:8
+    ports:
+      - "6379:6379"
+  nats:
+    image: nats:2
+    # -m 8222 opens the NATS monitoring port, read by monitoring/compose.yml
+    command: ["--jetstream", "-m", "8222"]
+    ports:
+      - "4222:4222"
+  # a test webhook receiver for the demo (demo/hooks.py); stop and start it to see the retries
+  hooks:
+    image: python:3-alpine
+    command: ["python", "-u", "/hooks.py"]
+    volumes:
+      - ./demo/hooks.py:/hooks.py:ro
+  migrate:
+    <<: *api
+    command: ["wallet-api", "migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api1: *api
+  api2: *api
+  proxy:
+    image: caddy:2
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - api1
+      - api2
+
+secrets:
+  jwt_secret:
+    file: ./secrets/jwt_secret
+
+volumes:
+  pgdata:

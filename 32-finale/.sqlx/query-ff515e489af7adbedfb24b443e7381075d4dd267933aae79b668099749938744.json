@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO transfers (from_account, to_account, amount_cents)\n        SELECT $1, $2, 100 FROM generate_series(1, 25)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ff515e489af7adbedfb24b443e7381075d4dd267933aae79b668099749938744"
+}
